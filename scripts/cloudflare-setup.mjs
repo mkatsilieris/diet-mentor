@@ -89,7 +89,7 @@ if (!teamDomain) {
     fail('Could not read the Zero Trust team domain with this token: pass --team-domain <team>.cloudflareaccess.com');
   }
 }
-let app = (await cf('GET', `/accounts/${account}/access/apps`)).find((a) => a.domain === hostname);
+let app = (await cf('GET', `/accounts/${account}/access/apps`)).find((a) => a.domain === hostname || a.domain === `${hostname}/api`);
 if (app) step(`Access application "${app.name}" exists (${app.id})`);
 else {
   app = await cf('POST', `/accounts/${account}/access/apps`, {
@@ -108,7 +108,7 @@ if (emails.length === 0 && args['copy-emails-from']) {
   // an application id, or the hostname of the application (bills.ninblack.com), which is easier to know
   let from = args['copy-emails-from'];
   if (from.includes('.')) {
-    const other = (await cf('GET', `/accounts/${account}/access/apps`)).find((a) => a.domain === from);
+    const other = (await cf('GET', `/accounts/${account}/access/apps`)).find((a) => a.domain === from || a.domain === `${from}/api`);
     if (!other) fail(`No Access application found for ${from}`);
     from = other.id;
   }
