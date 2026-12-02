@@ -132,6 +132,27 @@ node scripts/cloudflare-setup.mjs --hostname diet.ninblack.com --copy-emails-fro
 κινητό δουλεύουν μέσω του tunnel: «Προσθήκη στην αρχική οθόνη» (υποχρεωτικό σε iPhone), άνοιγμα από εκεί, Προφίλ →
 Ειδοποιήσεις → Ενεργοποίηση → Δοκιμή.
 
+**Όταν λήγει το Access session (κάθε 30 μέρες, ανά συσκευή).** Το Cloudflare απαντά τότε στα requests του
+`/api` με redirect στη σελίδα login του, το οποίο το `fetch` δεν μπορεί να ακολουθήσει. Και επειδή το PWA φορτώνεται
+από την cache του service worker, η σελίδα login δεν θα εμφανιζόταν ποτέ μόνη της. Γι' αυτό:
+
+- Το `web/src/api.ts` καλεί το API με `redirect: 'manual'`, αφού το API δεν κάνει ποτέ redirect. Όταν δει redirect ή
+  401 του Access, η εφαρμογή δείχνει την οθόνη «Η σύνδεση έληξε» με κουμπί «Σύνδεση».
+- Το κουμπί ανοίγει το `/api/auth/access/return?to=<σελίδα>`. Εκεί το Access ζητά email και κωδικό, και μετά το API
+  γυρίζει τον browser στη σελίδα όπου ήταν (μόνο σε path του ίδιου site, όχι στο `/api`).
+- Ο service worker δεν απαντά ποτέ από την cache σε navigations του `/api/` και του `/cdn-cgi/`. Στο
+  `/cdn-cgi/access/authorized` το Access γράφει το cookie του μετά το login, και στο `/cdn-cgi/access/logout` κλείνει
+  το session. Με απάντηση από την cache δεν θα γινόταν κανένα από τα δύο.
+- Όταν λήγει το token της εφαρμογής (`JWT_EXPIRES_IN`, 30 μέρες), ένας χρήστης που μπήκε μέσω Access παίρνει νέο από
+  το `/api/auth/access` και το request ξαναστέλνεται, χωρίς φόρμα login.
+
+Μια συσκευή παίρνει αυτή την έκδοση (2026-12-02) μόνο αν ανοίξει την εφαρμογή όσο το Access session της είναι ακόμα
+ενεργό, γιατί και το `/sw.js` είναι πίσω από το Access. Αν το session λήξει πριν από αυτό, ο παλιός service worker
+κόβει το login. Χρειάζεται μία φορά
+καθάρισμα των δεδομένων του site: στο Chrome, Ρυθμίσεις ιστοτόπου → Διαγραφή δεδομένων, και στο iPhone σβήσιμο και
+ξαναπρόσθεση του εικονιδίου στην αρχική οθόνη. Μετά άνοιξε την εφαρμογή, κάνε login και ενεργοποίησε ξανά τις
+ειδοποιήσεις.
+
 ### Claude (MCP)
 
 Το API έχει ένα endpoint για το Claude, `POST /api/mcp` (Model Context Protocol, streamable HTTP, χωρίς sessions).

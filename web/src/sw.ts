@@ -13,8 +13,13 @@ self.skipWaiting();
 clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
-// SPA routes fall back to index.html; the API never does.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//] }));
+// SPA routes fall back to index.html. Never for the API (incl. /api/auth/access/return, the way
+// through the Cloudflare Access login) and never for Cloudflare's own /cdn-cgi/ pages, where Access
+// sets its cookie after the login (/cdn-cgi/access/authorized) and ends the session
+// (/cdn-cgi/access/logout). Answered from the cache, neither would ever happen.
+registerRoute(
+  new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//, /^\/cdn-cgi\//] }),
+);
 
 interface PushData {
   title: string;
