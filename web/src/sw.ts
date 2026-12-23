@@ -35,8 +35,12 @@ self.addEventListener('push', (event) => {
   } catch {
     data.body = event.data?.text() ?? '';
   }
+  // A message with the tag of one still on the screen replaces it silently unless renotify is set
+  // (TypeScript's DOM types do not know the option).
+  const again = data.tag ? { renotify: true } : {};
   event.waitUntil(
     self.registration.showNotification(data.title, {
+      ...again,
       body: data.body,
       tag: data.tag,
       icon: '/icon-192.png',

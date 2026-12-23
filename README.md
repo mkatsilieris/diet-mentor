@@ -194,6 +194,9 @@ token και δώσε στους χρήστες δύο επιπλέον headers 
 ssh diet-pi backup > diet.sql       # backup της βάσης του Pi όποτε θες
 ```
 
+Το αυτόματο ημερήσιο backup από το Pi στον υπολογιστή το κάνει το `scripts/backup-pi.ps1` του repo
+`homelab-notes`, με την εντολή `ssh diet-pi backup`.
+
 Ο λογαριασμός ταυτίζεται με το email: για να βρεις τα δεδομένα σου μέσω Cloudflare Access, το email του Access
 πρέπει να είναι το ίδιο με αυτό που έκανες εγγραφή τοπικά.
 
