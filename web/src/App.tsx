@@ -10,6 +10,7 @@ import Today from './pages/Today';
 import Progress from './pages/Progress';
 import Diets from './pages/Diets';
 import Body from './pages/Body';
+import Notes from './pages/Notes';
 import Profile from './pages/Profile';
 
 function Protected({ children }: { children: JSX.Element }) {
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/progress" element={<Progress />} />
         <Route path="/diets" element={<Diets />} />
         <Route path="/body" element={<Body />} />
+        <Route path="/notes" element={<Notes />} />
         <Route path="/profile" element={<Profile />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

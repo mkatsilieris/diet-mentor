@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { config } from '../config.js';
 import { isDay } from '../lib/days.js';
 import { isTime } from '../lib/nudges.js';
+import { NOTE_KINDS, NOTE_TOPICS } from '../lib/notes.js';
 import { timeIn } from '../reminders.js';
 import { today } from '../tracker.js';
 
@@ -257,11 +258,91 @@ export const tools: Tool[] = [
   {
     name: 'delete_diet',
     title: 'Διαγραφή δίαιτας',
-    description: 'Removes a diet session for good (the food diary and the weigh-ins of those days stay). Confirm with the person before calling.',
+    description:
+      'Removes a diet session for good, with its diet notes (the food diary, the weigh-ins and the other notes stay). Confirm with the person before calling.',
     write: true,
     destructive: true,
     input: z.object({ id: id.describe('Diet id from list_diets') }),
     run: (a, api) => api('DELETE', `/diets/${a.id}`),
+  },
+
+  // ---------------------------------------------------------------- coaching notes
+  {
+    name: 'get_coach_notes',
+    title: 'Σημειώσεις για τον coach',
+    description:
+      'What the coach should know on a day (default today), from the notes the person and you keep: `about` (who the person is: character, habits, food, health, motivation, how to coach them), ' +
+      '`diet` (notes of the diet running that day), `month`, `today`, `now` (periods that include the day, e.g. a holiday), `coming` (periods and day notes in the next 30 days) ' +
+      'and `recent` (day notes of the last 7 days). Read it at the start of every coaching conversation or scheduled task, before giving advice, and take it into account.',
+    write: false,
+    input: z.object({ day: optionalDay }),
+    run: (a, api) => api('GET', `/notes/context${q({ day: a.day })}`),
+  },
+  {
+    name: 'list_notes',
+    title: 'Σημειώσεις',
+    description:
+      'Lists notes, filtered by kind (about, day, month, period, diet), by diet id, and/or by the days they cover (from..to). Each note says who wrote it: author "me" (the person) or "claude" (you).',
+    write: false,
+    input: z.object({
+      kind: z.enum(NOTE_KINDS).optional(),
+      diet_id: id.optional(),
+      from: day.optional().describe('Notes covering any day from here...'),
+      to: day.optional().describe('...up to here (inclusive)'),
+    }),
+    run: (a, api) => api('GET', `/notes${q(a)}`),
+  },
+  {
+    name: 'add_note',
+    title: 'Νέα σημείωση',
+    description:
+      'Saves a note for the coaching, marked as written by you. Write it in Greek, short and factual, as the person would want to read it later. Kinds: ' +
+      '"about" with a topic (character, habits, food = likes/dislikes, health, motivation, coaching = how they want to be coached, other) for lasting facts about the person; ' +
+      '"day" with `day`; "month" with `month` YYYY-MM; "period" with `starts_on`..`ends_on` for something that lasts some days, past or coming (a holiday, a busy week, an illness); ' +
+      '"diet" for the diet running now (or `diet_id`). Save what the person asks you to, and what you learn that will help later coaching (tell them you saved it). ' +
+      'Check list_notes first so as not to write the same thing twice; update a note rather than adding a near copy.',
+    write: true,
+    input: z.object({
+      kind: z.enum(NOTE_KINDS),
+      body: z.string().min(1).max(4000),
+      title: z.string().max(120).optional().describe('A few words; optional'),
+      topic: z.enum(NOTE_TOPICS).optional().describe('Only for kind "about". Default: other'),
+      day: day.optional().describe('Only for kind "day"'),
+      month: z.string().regex(/^\d{4}-\d{2}$/, 'Expected YYYY-MM').optional().describe('Only for kind "month"'),
+      starts_on: day.optional().describe('Only for kind "period"'),
+      ends_on: day.optional().describe('Only for kind "period"; default: the same as starts_on'),
+      diet_id: id.optional().describe('Only for kind "diet"; default: the running diet'),
+    }),
+    run: (a, api) => api('POST', '/notes', defined(a)),
+  },
+  {
+    name: 'update_note',
+    title: 'Αλλαγή σημείωσης',
+    description:
+      'Changes a note: its text, title, or where it sits (topic for "about", day, month, starts_on/ends_on, diet_id). The kind stays. Send only what changes; title null clears it. ' +
+      'Notes the person wrote (author "me") are theirs: change them only when they ask.',
+    write: true,
+    input: z.object({
+      id: id.describe('Note id from get_coach_notes or list_notes'),
+      body: z.string().min(1).max(4000).optional(),
+      title: z.string().max(120).nullable().optional(),
+      topic: z.enum(NOTE_TOPICS).optional(),
+      day: day.optional(),
+      month: z.string().regex(/^\d{4}-\d{2}$/, 'Expected YYYY-MM').optional(),
+      starts_on: day.optional(),
+      ends_on: day.optional(),
+      diet_id: id.optional(),
+    }),
+    run: ({ id: noteId, ...rest }, api) => api('PATCH', `/notes/${noteId}`, defined(rest)),
+  },
+  {
+    name: 'delete_note',
+    title: 'Διαγραφή σημείωσης',
+    description: 'Deletes a note for good. Confirm with the person which note before calling.',
+    write: true,
+    destructive: true,
+    input: z.object({ id: id.describe('Note id from get_coach_notes or list_notes') }),
+    run: (a, api) => api('DELETE', `/notes/${a.id}`),
   },
 
   // ---------------------------------------------------------------- meal plan

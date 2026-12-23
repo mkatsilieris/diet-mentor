@@ -106,6 +106,20 @@ test('update_profile merges the change into the saved profile, and asks for what
   assert.equal(empty.calls.length, 1);
 });
 
+test('notes: the context reads one route, add_note passes only what was given, update_note patches by id', async () => {
+  const c = ctx('write', () => ({}));
+  await handleMessage(rpc('tools/call', { name: 'get_coach_notes', arguments: { day: '2026-12-21' } }), c);
+  await handleMessage(rpc('tools/call', { name: 'add_note', arguments: { kind: 'period', starts_on: '2026-12-28', ends_on: '2027-01-03', body: 'Εκδρομή' } }), c);
+  await handleMessage(rpc('tools/call', { name: 'update_note', arguments: { id: 4, title: null, body: 'Εκδρομή στα Ζαγόρια' } }), c);
+  assert.deepEqual(c.calls, [
+    { method: 'GET', path: '/notes/context?day=2026-12-21', body: undefined },
+    { method: 'POST', path: '/notes', body: { kind: 'period', starts_on: '2026-12-28', ends_on: '2027-01-03', body: 'Εκδρομή' } },
+    { method: 'PATCH', path: '/notes/4', body: { title: null, body: 'Εκδρομή στα Ζαγόρια' } },
+  ]);
+  const bad = result(await handleMessage(rpc('tools/call', { name: 'add_note', arguments: { kind: 'diary', body: 'x' } }), c));
+  assert.ok(bad.isError);
+});
+
 test('get_summary leaves the long per-day rows out unless asked for', async () => {
   const days = Array.from({ length: 50 }, (_, i) => ({ day: i }));
   const c = ctx('write', () => ({ ready: true, days: [...days] }));

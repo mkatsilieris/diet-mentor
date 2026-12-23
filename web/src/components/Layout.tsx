@@ -7,6 +7,7 @@ const tabs = [
   { to: '/progress', label: 'Πρόοδος' },
   { to: '/diets', label: 'Δίαιτες' },
   { to: '/body', label: 'Σώμα' },
+  { to: '/notes', label: 'Σημειώσεις' },
 ];
 
 export function Layout() {

@@ -29,10 +29,13 @@ type RpcResponse =
   | { jsonrpc: '2.0'; id: string | number | null; error: { code: number; message: string } };
 
 const INSTRUCTIONS =
-  'Diet Mentor: the person\'s own calorie diary, weigh-ins, diet sessions, meal plan and notifications. ' +
+  'Diet Mentor: the person\'s own calorie diary, weigh-ins, diet sessions, meal plan, notifications and coaching notes. ' +
   'The app and its messages are in Greek; answer in the language the person writes in. ' +
   'Days are calendar days (YYYY-MM-DD) and times HH:MM in the app time zone; call get_account for today\'s date and the time now. ' +
-  'Start with get_summary for questions about progress. Before deleting anything, or starting or ending a diet, say what you are about to do and wait for a yes. ' +
+  'Start with get_summary for questions about progress. ' +
+  'Before coaching or giving advice (also in scheduled tasks), read get_coach_notes: who the person is, what is going on now and what is coming (e.g. a holiday next week), and adapt to it. ' +
+  'Keep those notes up to date with add_note / update_note when you learn something that will help later, and say that you did. ' +
+  'Before deleting anything, or starting or ending a diet, say what you are about to do and wait for a yes. ' +
   'Numbers are estimates for adults and do not replace a doctor or dietitian.';
 
 const allowed = (scope: TokenScope): Tool[] => (scope === 'write' ? tools : tools.filter((t) => !t.write));

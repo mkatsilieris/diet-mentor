@@ -207,3 +207,33 @@ export interface ReadySummary {
 }
 
 export type Summary = ReadySummary | { ready: false; today: Day; missing: ('profile' | 'weight')[] };
+
+export type NoteKind = 'about' | 'day' | 'month' | 'period' | 'diet';
+export type NoteTopic = 'character' | 'habits' | 'food' | 'health' | 'motivation' | 'coaching' | 'other';
+
+/** A note for the coaching, written by the person ('me') or by Claude ('claude'). */
+export interface Note {
+  id: number;
+  kind: NoteKind;
+  topic: NoteTopic | null;
+  starts_on: Day | null;
+  ends_on: Day | null;
+  diet_id: number | null;
+  title: string | null;
+  body: string;
+  author: 'me' | 'claude';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CoachContext {
+  day: Day;
+  about: Note[];
+  diet: Note[];
+  month: Note[];
+  today: Note[];
+  now: Note[];
+  coming: Note[];
+  recent: Note[];
+  running_diet: { id: number; name: string; started_on: Day; ended_on: Day | null } | null;
+}

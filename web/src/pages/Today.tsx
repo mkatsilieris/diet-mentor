@@ -7,6 +7,7 @@ import { pushState, type PushState } from '../push';
 import { Empty, ErrorBox, Field, InfoBox, Spinner } from '../components/ui';
 import { CalorieRing, Mentor, ProgressBar, SetupPrompt } from '../components/widgets';
 import { PaceCard } from '../components/PaceCard';
+import { DayNotesCard } from '../components/DayNotesCard';
 
 /** The food diary of one day (today unless another is picked) next to the calories that day allows. */
 export default function Today() {
@@ -308,6 +309,8 @@ export default function Today() {
           </ul>
         )}
       </section>
+
+      <DayNotesCard day={day} today={summary.today} />
 
       {isToday && <Mentor messages={summary.motivation.messages} />}
       {isToday && push === 'off' && (

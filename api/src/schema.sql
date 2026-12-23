@@ -130,6 +130,29 @@ CREATE TABLE IF NOT EXISTS meal_plans (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Notes for the coaching, written by the person ('me') or by Claude through a token ('claude').
+-- The kind places them (see lib/notes.ts): about = who the person is (with a topic), day = one day,
+-- month = its first..last day, period = a range (a trip next week), diet = one diet session.
+CREATE TABLE IF NOT EXISTS notes (
+  id         SERIAL PRIMARY KEY,
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL CHECK (kind IN ('about', 'day', 'month', 'period', 'diet')),
+  topic      TEXT CHECK (topic IN ('character', 'habits', 'food', 'health', 'motivation', 'coaching', 'other')),
+  starts_on  DATE,
+  ends_on    DATE,
+  diet_id    INT REFERENCES diets(id) ON DELETE CASCADE,
+  title      TEXT,
+  body       TEXT NOT NULL,
+  author     TEXT NOT NULL CHECK (author IN ('me', 'claude')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((kind = 'about') = (topic IS NOT NULL)),
+  CHECK ((kind IN ('day', 'month', 'period')) = (starts_on IS NOT NULL AND ends_on IS NOT NULL)),
+  CHECK (ends_on IS NULL OR ends_on >= starts_on),
+  CHECK ((kind = 'diet') = (diet_id IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS notes_user_idx ON notes(user_id, kind, starts_on);
+
 -- Personal access tokens (Profile > Claude): let a program act as the person without their password.
 -- Only the SHA-256 of the token is kept; "hint" is its first characters, to recognise it in a list.
 CREATE TABLE IF NOT EXISTS api_tokens (

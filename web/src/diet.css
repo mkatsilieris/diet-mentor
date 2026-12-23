@@ -443,3 +443,35 @@
   flex-direction: column;
   gap: 12px;
 }
+
+/* ---- coaching notes ---- */
+.note-item {
+  align-items: flex-start;
+}
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.note-head .chip.small {
+  margin-left: 0;
+}
+.note-claude {
+  color: var(--primary);
+}
+.note-body {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+/* five tabs in the top bar: tighter on narrow phones */
+@media (max-width: 400px) {
+  .nav-link {
+    padding: 8px 5px;
+    font-size: 0.82rem;
+  }
+}

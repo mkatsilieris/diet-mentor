@@ -193,7 +193,7 @@ function ActiveDiet({ s, summary, onDone }: { s: DietStats; summary: ReadySummar
             type="button"
             className="btn btn-danger"
             disabled={busy}
-            onClick={() => window.confirm('Να σβηστεί η δίαιτα; Οι καταχωρίσεις φαγητού και οι ζυγίσεις μένουν.') && run(() => api(`/diets/${s.diet.id}`, { method: 'DELETE' }))}
+            onClick={() => window.confirm('Να σβηστεί η δίαιτα; Σβήνονται και οι σημειώσεις της· οι καταχωρίσεις φαγητού και οι ζυγίσεις μένουν.') && run(() => api(`/diets/${s.diet.id}`, { method: 'DELETE' }))}
           >
             Διαγραφή
           </button>
@@ -220,7 +220,7 @@ export default function Diets() {
   }, [load]);
 
   async function remove(id: number) {
-    if (!window.confirm('Να σβηστεί η δίαιτα από το ιστορικό; Οι καταχωρίσεις φαγητού και οι ζυγίσεις μένουν.')) return;
+    if (!window.confirm('Να σβηστεί η δίαιτα από το ιστορικό; Σβήνονται και οι σημειώσεις της· οι καταχωρίσεις φαγητού και οι ζυγίσεις μένουν.')) return;
     try {
       await api(`/diets/${id}`, { method: 'DELETE' });
       await load();
